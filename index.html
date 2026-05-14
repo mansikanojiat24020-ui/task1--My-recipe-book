@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Recipe Book</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:    #fdf8f2;
+      --warm:     #f5ede0;
+      --brown:    #3b2314;
+      --orange:   #e8643a;
+      --gold:     #c9922a;
+      --green:    #3a6b4a;
+      --text:     #2c1a0e;
+      --muted:    #7a6155;
+      --card-bg:  #ffffff;
+      --shadow:   0 4px 24px rgba(59,35,20,.10);
+      --radius:   18px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--brown);
+      padding: 0 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      min-height: 70px;
+      box-shadow: 0 2px 16px rgba(0,0,0,.25);
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: .5px;
+      white-space: nowrap;
+    }
+
+    .logo span { color: var(--gold); }
+
+    nav { display: flex; gap: .25rem; }
+
+    nav a {
+      color: rgba(255,255,255,.8);
+      text-decoration: none;
+      font-size: .9rem;
+      font-weight: 500;
+      padding: .5rem 1rem;
+      border-radius: 50px;
+      transition: background .2s, color .2s;
+    }
+
+    nav a:hover, nav a.active {
+      background: var(--orange);
+      color: #fff;
+    }
+
+    /* ── HERO ── */
+    #home {
+      background: linear-gradient(135deg, var(--brown) 0%, #6b3520 100%);
+      text-align: center;
+      padding: 5rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #home::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1400&q=60') center/cover no-repeat;
+      opacity: .18;
+    }
+
+    #home .inner { position: relative; }
+
+    #home h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      color: #fff;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    #home p {
+      color: rgba(255,255,255,.75);
+      font-size: 1.1rem;
+      max-width: 520px;
+      margin: 0 auto 2rem;
+    }
+
+    /* ── SEARCH ── */
+    .search-wrap {
+      display: flex;
+      max-width: 480px;
+      margin: 0 auto;
+      border-radius: 50px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,.3);
+    }
+
+    #search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: .85rem 1.4rem;
+      font-size: 1rem;
+      font-family: 'DM Sans', sans-serif;
+      background: #fff;
+    }
+
+    .search-btn {
+      background: var(--orange);
+      color: #fff;
+      border: none;
+      padding: 0 1.6rem;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    .search-btn:hover { background: #c4512d; }
+
+    /* ── SECTION TITLE ── */
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--brown);
+      margin-bottom: .4rem;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: .95rem;
+      margin-bottom: 2rem;
+    }
+
+    /* ── FILTER TABS ── */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-bottom: 2rem;
+    }
+
+    .filter-btn {
+      border: 2px solid transparent;
+      background: var(--warm);
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .85rem;
+      font-weight: 500;
+      padding: .4rem 1.1rem;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--orange);
+      color: #fff;
+      border-color: var(--orange);
+    }
+
+    /* ── RECIPE GRID ── */
+    #recipes { padding: 4rem 2rem; max-width: 1160px; margin: 0 auto; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    /* ── RECIPE CARD ── */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform .25s, box-shadow .25s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 36px rgba(59,35,20,.18);
+    }
+
+    .card-img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-body { padding: 1.3rem 1.4rem; flex: 1; display: flex; flex-direction: column; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .75rem; }
+
+    .tag {
+      font-size: .72rem;
+      font-weight: 500;
+      padding: .2rem .65rem;
+      border-radius: 50px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    .tag-veg    { background: #d4edda; color: #1a5c30; }
+    .tag-nonveg { background: #fde8e8; color: #8b1a1a; }
+    .tag-quick  { background: #fff3cd; color: #7a5c00; }
+    .tag-vegan  { background: #d0f0e8; color: #1a5c46; }
+
+    .card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      color: var(--brown);
+      margin-bottom: .5rem;
+    }
+
+    .card-meta {
+      display: flex;
+      gap: 1rem;
+      font-size: .82rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .card-meta span { display: flex; align-items: center; gap: .3rem; }
+
+    .ingredients { margin-bottom: 1rem; }
+
+    .ingredients h4 {
+      font-size: .85rem;
+      font-weight: 500;
+      color: var(--orange);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: .4rem;
+    }
+
+    .ingredients ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .3rem .5rem;
+      font-size: .85rem;
+      color: var(--muted);
+    }
+
+    .ingredients li::before { content: '• '; color: var(--gold); }
+
+    /* ── TOGGLE BUTTON ── */
+    .toggle-btn {
+      margin-top: auto;
+      background: var(--warm);
+      color: var(--brown);
+      border: 2px solid var(--warm);
+      border-radius: 50px;
+      padding: .55rem 1.3rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .2s;
+      width: 100%;
+    }
+
+    .toggle-btn:hover {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #fff;
+    }
+
+    /* ── INSTRUCTIONS ── */
+    .instructions {
+      display: none;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px dashed #e5d8ce;
+    }
+
+    .instructions.open { display: block; }
+
+    .instructions h4 {
+      font-size: .85rem;
+      font-weight: 500;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: .6rem;
+    }
+
+    .instructions ol {
+      padding-left: 1.2rem;
+      font-size: .88rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .instructions ol li { margin-bottom: .35rem; }
+
+    /* ── NO RESULTS ── */
+    #no-results {
+      display: none;
+      text-align: center;
+      padding: 3rem 1rem;
+      grid-column: 1 / -1;
+    }
+
+    #no-results p { font-size: 1.1rem; color: var(--muted); margin-top: .5rem; }
+
+    /* ── ABOUT ── */
+    #about {
+      background: var(--warm);
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+
+    #about .inner { max-width: 640px; margin: 0 auto; }
+
+    #about .section-title { margin-bottom: .6rem; }
+
+    #about p {
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 1rem;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+    }
+
+    .about-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 1.5rem 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .about-card .icon { font-size: 2rem; margin-bottom: .5rem; }
+    .about-card strong { display: block; color: var(--brown); font-size: 1.5rem; margin-bottom: .2rem; }
+    .about-card span { font-size: .85rem; color: var(--muted); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--brown);
+      color: rgba(255,255,255,.65);
+      text-align: center;
+      padding: 1.4rem 2rem;
+      font-size: .9rem;
+    }
+
+    footer span { color: var(--gold); }
+
+    /* ── HIDDEN ── */
+    .card.hidden { display: none; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      header { padding: .75rem 1rem; min-height: auto; gap: .6rem; }
+      .logo { font-size: 1.3rem; }
+      nav a { padding: .4rem .7rem; font-size: .82rem; }
+      #home { padding: 3rem 1rem 2.5rem; }
+      #recipes { padding: 2.5rem 1rem; }
+      #about { padding: 2.5rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="logo">🍽 My Recipe <span>Book</span></div>
+  <nav>
+    <a href="#home" class="active">Home</a>
+    <a href="#recipes">Recipes</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+
+<!-- ── HERO ── -->
+<section id="home">
+  <div class="inner">
+    <h1>Delicious Recipes<br><em>For Every Craving</em></h1>
+    <p>Explore easy, flavourful recipes from around the world — from quick weeknight dinners to weekend feasts.</p>
+    <div class="search-wrap">
+      <input id="search-input" type="text" placeholder="Search recipes… e.g. Pasta, Salad" autocomplete="off" />
+      <button class="search-btn" onclick="filterRecipes()">🔍</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── RECIPES ── -->
+<section id="recipes">
+  <h2 class="section-title">Our Recipes</h2>
+  <p class="section-sub">Click any card to reveal step-by-step instructions.</p>
+
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="filterByTag('all', this)">All</button>
+    <button class="filter-btn" onclick="filterByTag('veg', this)">🥦 Veg</button>
+    <button class="filter-btn" onclick="filterByTag('non-veg', this)">🍗 Non-Veg</button>
+    <button class="filter-btn" onclick="filterByTag('quick', this)">⚡ Quick Meal</button>
+    <button class="filter-btn" onclick="filterByTag('vegan', this)">🌱 Vegan</button>
+  </div>
+
+  <div class="grid" id="recipe-grid">
+
+    <!-- 1. Creamy Pasta -->
+    <div class="card" data-tags="veg" data-name="creamy pasta">
+      <img class="card-img" src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=600&q=70" alt="Creamy Pasta" loading="lazy" />
+      <div class="card-body">
+        <div class="tags"><span class="tag tag-veg">Veg</span></div>
+        <h3>Creamy Garlic Pasta</h3>
+        <div class="card-meta">
+          <span>⏱ 25 min</span><span>👤 2 servings</span><span>⭐ 4.8</span>
+        </div>
+        <div class="ingredients">
+          <h4>Ingredients</h4>
+          <ul>
+            <li>Pasta</li><li>Heavy cream</li><li>Garlic</li>
+            <li>Parmesan</li><li>Butter</li><li>Black pepper</li>
+          </ul>
+        </div>
+        <button class="toggle-btn" onclick="toggleInstructions(this)">📋 Show Instructions</button>
+        <div class="instructions">
+          <h4>Instructions</h4>
+          <ol>
+            <li>Boil pasta in salted water until al dente. Reserve ½ cup pasta water.</li>
+            <li>Melt butter in a pan over medium heat; sauté minced garlic for 1 min.</li>
+            <li>Pour in heavy cream and simmer for 3–4 minutes until slightly thickened.</li>
+            <li>Stir in grated Parmesan and season with salt and black pepper.</li>
+            <li>Toss in drained pasta, adding pasta water to loosen sauce.</li>
+            <li>Serve hot, garnished with extra Parmesan and fresh parsley.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Fluffy Pancakes -->
+    <div class="card" data-tags="veg quick" data-name="fluffy pancakes">
+      <img class="card-img" src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&q=70" alt="Pancakes" loading="lazy" />
+      <div class="card-body">
+        <div class="tags"><span class="tag tag-veg">Veg</span><span class="tag tag-quick">Quick Meal</span></div>
+        <h3>Fluffy Pancakes</h3>
+        <div class="card-meta">
+          <span>⏱ 20 min</span><span>👤 4 servings</span><span>⭐ 4.9</span>
+        </div>
+        <div class="ingredients">
+          <h4>Ingredients</h4>
+          <ul>
+            <li>All-purpose flour</li><li>Milk</li><li>Eggs</li>
+            <li>Baking powder</li><li>Sugar</li><li>Butter</li>
+          </ul>
+        </div>
+        <button class="toggle-btn" onclick="toggleInstructions(this)">📋 Show Instructions</button>
+        <div class="instructions">
+          <h4>Instructions</h4>
+          <ol>
+            <li>Mix flour, baking powder, sugar, and a pinch of salt in a bowl.</li>
+            <li>Whisk together milk, eggs, and melted butter separately.</li>
+            <li>Combine wet and dry ingredients; stir until just mixed (lumps are fine).</li>
+            <li>Heat a non-stick pan over medium heat; lightly grease with butter.</li>
+            <li>Pour ¼ cup batter per pancake; cook until bubbles appear, flip and cook 1 min.</li>
+            <li>Serve with maple syrup, fresh berries, or whipped cream.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Club Sandwich -->
+    <div class="card" data-tags="non-veg quick" data-name="club sandwich">
+      <img class="card-img" src="https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600&q=70" alt="Sandwich" loading="lazy" />
+      <div class="card-body">
+        <div class="tags"><span class="tag tag-nonveg">Non-Veg</span><span class="tag tag-quick">Quick Meal</span></div>
+        <h3>Classic Club Sandwich</h3>
+        <div class="card-meta">
+          <span>⏱ 15 min</span><span>👤 1 serving</span><span>⭐ 4.7</span>
+        </div>
+        <div class="ingredients">
+          <h4>Ingredients</h4>
+          <ul>
+            <li>Bread slices</li><li>Chicken breast</li><li>Bacon</li>
+            <li>Lettuce</li><li>Tomato</li><li>Mayonnaise</li>
+          </ul>
+        </div>
+        <button class="toggle-btn" onclick="toggleInstructions(this)">📋 Show Instructions</button>
+        <div class="instructions">
+          <h4>Instructions</h4>
+          <ol>
+            <li>Toast three slices of bread until golden.</li>
+            <li>Cook bacon strips until crispy; slice chicken breast and season.</li>
+            <li>Grill or pan-fry chicken for 4–5 min per side; slice thinly.</li>
+            <li>Spread mayonnaise on all toast slices.</li>
+            <li>Layer: toast → lettuce, tomato → toast → chicken, bacon → toast.</li>
+            <li>Secure with toothpicks, cut diagonally, and serve with fries.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Margherita Pizza -->
+    <div class="card" data-tags="veg" data-name="margherita pizza">
+      <img class="card-img" src="https://images.unsplash.com/photo-1604382355076-af4b0eb60143?w=600&q=70" alt="Pizza" loading="lazy" />
+      <div class="card-body">
+        <div class="tags"><span class="tag tag-veg">Veg</span></div>
+        <h3>Margherita Pizza</h3>
+        <div class="card-meta">
+          <span>⏱ 40 min</span><span>👤 2 servings</span><span>⭐ 4.9</span>
+        </div>
+        <div class="ingredients">
+          <h4>Ingredients</h4>
+          <ul>
+            <li>Pizza dough</li><li>Tomato sauce</li><li>Mozzarella</li>
+            <li>Fresh basil</li><li>Olive oil</li><li>Salt</li>
+          </ul>
+        </div>
+        <button class="toggle-btn" onclick="toggleInstructions(this)">📋 Show Instructions</button>
+        <div class="instructions">
+          <h4>Instructions</h4>
+          <ol>
+            <li>Preheat oven to 250 °C (480 °F) with a baking stone or tray inside.</li>
+            <li>Roll pizza dough into a thin 30 cm circle on a floured surface.</li>
+            <li>Spread tomato sauce evenly, leaving a 2 cm border.</li>
+            <li>Tear mozzarella and scatter over the sauce; drizzle with olive oil.</li>
+            <li>Bake for 10–12 minutes until crust is golden and cheese is bubbly.</li>
+            <li>Top with fresh basil leaves and a pinch of salt; serve immediately.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Caesar Salad -->
+    <div class="card" data-tags="veg quick" data-name="caesar salad">
+      <img class="card-img" src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&q=70" alt="Salad" loading="lazy" />
+      <div class="card-body">
+        <div class="tags"><span class="tag tag-veg">Veg</span><span class="tag tag-quick">Quick Meal</span></div>
+        <h3>Caesar Salad</h3>
+        <div class="card-meta">
+          <span>⏱ 15 min</span><span>👤 2 servings</span><span>⭐ 4.6</span>
+        </div>
+        <div class="ingredients">
+          <h4>Ingredients</h4>
+          <ul>
+            <li>Romaine lettuce</li><li>Parmesan</li><li>Croutons</li>
+            <li>Caesar dressing</li><li>Lemon</li><li>Black pepper</li>
+          </ul>
+        </div>
+        <button class="toggle-btn" onclick="toggleInstructions(this)">📋 Show Instructions</button>
+        <div class="instructions">
+          <h4>Instructions</h4>
+          <ol>
+            <li>Wash and chop romaine lettuce; spin dry and place in a large bowl.</li>
+            <li>Toss with Caesar dressing to coat leaves evenly.</li>
+            <li>Add croutons and shaved Parmesan; toss gently.</li>
+            <li>Squeeze a little fresh lemon juice over the top.</li>
+            <li>Season with freshly cracked black pepper.</li>
+            <li>Serve immediately for maximum crunch.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Classic Burger -->
+    <div class="card" data-tags="non-veg" data-name="classic beef burger">
+      <img class="card-img" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=70" alt="Burger" loading="lazy" />
+      <div class="card-body">
+        <div class="tags"><span class="tag tag-nonveg">Non-Veg</span></div>
+        <h3>Classic Beef Burger</h3>
+        <div class="card-meta">
+          <span>⏱ 30 min</span><span>👤 2 servings</span><span>⭐ 4.8</span>
+        </div>
+        <div class="ingredients">
+          <h4>Ingredients</h4>
+          <ul>
+            <li>Beef mince</li><li>Burger buns</li><li>Cheddar</li>
+            <li>Lettuce</li><li>Onion</li><li>Ketchup & mustard</li>
+          </ul>
+        </div>
+        <button class="toggle-btn" onclick="toggleInstructions(this)">📋 Show Instructions</button>
+        <div class="instructions">
+          <h4>Instructions</h4>
+          <ol>
+            <li>Mix beef mince with salt, pepper, and Worcestershire sauce; form into patties.</li>
+            <li>Heat a cast-iron skillet on high; cook patties 3–4 min per side.</li>
+            <li>Place a cheddar slice on each patty; cover for 1 min to melt.</li>
+            <li>Toast buns on the same skillet.</li>
+            <li>Assemble: bun → ketchup/mustard → lettuce → patty → onion rings → bun.</li>
+            <li>Serve with crispy fries or coleslaw.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Mango Smoothie -->
+    <div class="card" data-tags="vegan veg quick" data-name="mango smoothie">
+      <img class="card-img" src="https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?w=600&q=70" alt="Smoothie" loading="lazy" />
+      <div class="card-body">
+        <div class="tags"><span class="tag tag-vegan">Vegan</span><span class="tag tag-quick">Quick Meal</span></div>
+        <h3>Tropical Mango Smoothie</h3>
+        <div class="card-meta">
+          <span>⏱ 5 min</span><span>👤 1 serving</span><span>⭐ 4.9</span>
+        </div>
+        <div class="ingredients">
+          <h4>Ingredients</h4>
+          <ul>
+            <li>Mango</li><li>Banana</li><li>Coconut milk</li>
+            <li>Lime juice</li><li>Ice cubes</li><li>Honey (optional)</li>
+          </ul>
+        </div>
+        <button class="toggle-btn" onclick="toggleInstructions(this)">📋 Show Instructions</button>
+        <div class="instructions">
+          <h4>Instructions</h4>
+          <ol>
+            <li>Peel and dice 1 ripe mango; peel and slice 1 banana.</li>
+            <li>Add mango, banana, and ½ cup coconut milk to a blender.</li>
+            <li>Add a handful of ice cubes and a squeeze of lime juice.</li>
+            <li>Blend on high until completely smooth.</li>
+            <li>Taste and add honey if more sweetness is desired; blend briefly.</li>
+            <li>Pour into a tall glass, garnish with a mango slice, and enjoy!</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Egg Fried Rice -->
+    <div class="card" data-tags="veg quick" data-name="egg fried rice">
+      <img class="card-img" src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=600&q=70" alt="Fried Rice" loading="lazy" />
+      <div class="card-body">
+        <div class="tags"><span class="tag tag-veg">Veg</span><span class="tag tag-quick">Quick Meal</span></div>
+        <h3>Egg Fried Rice</h3>
+        <div class="card-meta">
+          <span>⏱ 20 min</span><span>👤 2 servings</span><span>⭐ 4.7</span>
+        </div>
+        <div class="ingredients">
+          <h4>Ingredients</h4>
+          <ul>
+            <li>Cooked rice</li><li>Eggs</li><li>Soy sauce</li>
+            <li>Garlic</li><li>Spring onions</li><li>Sesame oil</li>
+          </ul>
+        </div>
+        <button class="toggle-btn" onclick="toggleInstructions(this)">📋 Show Instructions</button>
+        <div class="instructions">
+          <h4>Instructions</h4>
+          <ol>
+            <li>Use day-old cold rice for best results; break up any clumps.</li>
+            <li>Heat a wok on high; add oil and stir-fry minced garlic for 30 sec.</li>
+            <li>Push garlic aside; crack in 2 eggs and scramble until just set.</li>
+            <li>Add rice; toss everything together on high heat for 2 min.</li>
+            <li>Drizzle soy sauce and a few drops of sesame oil; toss to coat.</li>
+            <li>Garnish with chopped spring onions; serve immediately.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- no-results placeholder -->
+    <div id="no-results">
+      <div style="font-size:3rem;">🔍</div>
+      <p>No recipes found. Try a different search!</p>
+    </div>
+
+  </div><!-- /grid -->
+</section>
+
+<!-- ── ABOUT ── -->
+<section id="about">
+  <div class="inner">
+    <h2 class="section-title">About This Book</h2>
+    <p>A passion project for food lovers. Every recipe here has been tested, tasted, and loved. Whether you're a first-time cook or a seasoned home chef, there's something delicious waiting for you.</p>
+    <div class="about-grid">
+      <div class="about-card"><div class="icon">🍳</div><strong>8+</strong><span>Recipes</span></div>
+      <div class="about-card"><div class="icon">⏱</div><strong>5–40</strong><span>Minutes</span></div>
+      <div class="about-card"><div class="icon">🌍</div><strong>4+</strong><span>Cuisines</span></div>
+      <div class="about-card"><div class="icon">❤️</div><strong>100%</strong><span>Made with love</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  © 2026 <span>My Recipe Website</span> — Made with ❤️ for food lovers everywhere.
+</footer>
+
+<script>
+  // ── TOGGLE INSTRUCTIONS ──
+  function toggleInstructions(btn) {
+    const instructions = btn.nextElementSibling;
+    const isOpen = instructions.classList.contains('open');
+    instructions.classList.toggle('open', !isOpen);
+    btn.textContent = isOpen ? '📋 Show Instructions' : '📖 Hide Instructions';
+  }
+
+  // ── SEARCH FILTER ──
+  const searchInput = document.getElementById('search-input');
+  searchInput.addEventListener('input', filterRecipes);
+
+  function filterRecipes() {
+    const query = searchInput.value.trim().toLowerCase();
+    const cards = document.querySelectorAll('.card[data-name]');
+    let visible = 0;
+    cards.forEach(card => {
+      const name = card.dataset.name;
+      const match = name.includes(query);
+      card.classList.toggle('hidden', !match);
+      if (match) visible++;
+    });
+    document.getElementById('no-results').style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  // ── CATEGORY FILTER ──
+  let activeTag = 'all';
+
+  function filterByTag(tag, btn) {
+    activeTag = tag;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const cards = document.querySelectorAll('.card[data-tags]');
+    let visible = 0;
+    cards.forEach(card => {
+      const tags = card.dataset.tags;
+      const match = tag === 'all' || tags.includes(tag);
+      card.classList.toggle('hidden', !match);
+      if (match) visible++;
+    });
+    document.getElementById('no-results').style.display = visible === 0 ? 'block' : 'none';
+    // Also clear search when switching categories
+    searchInput.value = '';
+  }
+
+  // ── NAV HIGHLIGHT ──
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('nav a');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(a => a.classList.remove('active'));
+        const link = document.querySelector(`nav a[href="#${entry.target.id}"]`);
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { threshold: 0.4 });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
